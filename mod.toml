@@ -1,0 +1,809 @@
+# Config file for the Harvest Moon 64: Recompiled custom background music mod.
+
+# Fields that end up in the mod's manifest.
+[manifest]
+
+id = "hm64_custom_music"
+
+# Version of this mod.
+version = "1.0.0"
+
+# The name that will show up for this mod in the mod menu. This should be human readable.
+display_name = "Harvest Moon 64 Custom Music"
+
+# The description that will show up when this mod is displayed in the mod menu. This should be human readable.
+description =  """
+Lets you play converted MIDI files in Harvest Moon 64. \
+Songs are packaged as .seq files in a "music" folder next to the mod and are loaded at runtime, so you \
+can add or change them without rebuilding.
+
+Convert your MIDI files into song slots with the HM64 Music Tool, then use the per-map settings \
+below to choose which song plays on each map (all seasons, day and night). Maps left on \
+"Default" keep the game's original music."""
+
+# A short description that will show up in this mod's entry in the mod list. This should be human readable and kept short
+# to prevent it from being cut off due to the limited space.
+short_description = "Replace in-game music tracks with converted sequence files."
+
+# Authors of this mod.
+authors = [ "harvestwhisperer" ]
+
+# ID of the target recomp game.
+game_id = "hm64"
+
+# Minimum version of the target recomp that this mod can run on.
+minimum_recomp_version = "1.1.0"
+
+# Dependency mods. Each entry is the mod's ID and then an optional minimum version of the dependency mod.
+dependencies = [
+# Example dependency:
+#    "modname:1.1.0"
+]
+
+# Optional dependency mods. This has the same format as `dependencies`, but the game will still start if dependencies in this
+# list aren't present. You can query the presence of a given dependency by using `recomp_is_dependency_met` in recomputils.h.
+# Calling a function imported from an optional dependency that isn't present will trigger an error.
+optional_dependencies = [
+
+]
+
+# Native libraries (e.g. DLLs) and the functions they export.
+# music_loader reads .seq files from the mod folder at runtime (see
+# native). The library file (music_loader.dll/.so/.dylib) must be
+# placed next to the .nrm.
+native_libraries = [
+    { name = "music_loader", funcs = ["music_file_size", "music_load_file"] }
+]
+
+# Inputs to the mod tool.
+[inputs]
+
+# Input elf file to generate a mod from.
+elf_path = "build/mod.elf"
+
+# Output mod filename.
+mod_filename = "hm64_custom_music"
+
+# Reference symbol files.
+func_reference_syms_file = "HarvestMoon64RecompSyms/hm64.us.syms.toml"
+data_reference_syms_files = [ "HarvestMoon64RecompSyms/hm64.us.datasyms.toml" ]
+
+# Additional files to include in the mod.
+additional_files = [ ]
+
+# Settings shown in the recomp's mod menu (Configure). Read at boot by
+# src/custom_music.c via recomp_get_config_*.
+
+# On/off toggle for the whole mod. value 0 = Off, 1 = On.
+[[manifest.config_options]]
+id = "enabled"
+name = "Custom music"
+description = "Turn the custom background music on or off."
+type = "Enum"
+options = [ "Off", "On" ]
+default = "On"
+
+# Song master volume (percent) applied while custom music is enabled.
+[[manifest.config_options]]
+id = "music_volume"
+name = "Music volume"
+description = "Volume of background music while custom music is enabled."
+type = "Number"
+min = 0
+max = 100
+step = 5
+precision = 0
+percent = true
+default = 100
+
+[[manifest.config_options]]
+id = "map_ann_room"
+name = "Ann Room music"
+description = "Background music for Ann Room (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_bakery"
+name = "Bakery music"
+description = "Background music for Bakery (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_barn"
+name = "Barn music"
+description = "Background music for Barn (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_bathroom"
+name = "Bathroom music"
+description = "Background music for Bathroom (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_beach"
+name = "Beach music"
+description = "Background music for Beach (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_carpenter_hut"
+name = "Carpenter Hut music"
+description = "Background music for Carpenter Hut (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_cave"
+name = "Cave music"
+description = "Background music for Cave (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_church"
+name = "Church music"
+description = "Background music for Church (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_coop"
+name = "Coop music"
+description = "Background music for Coop (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_dumpling_house"
+name = "Dumpling House music"
+description = "Background music for Dumpling House (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_elli_room"
+name = "Elli Room music"
+description = "Background music for Elli Room (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_farm"
+name = "Farm music"
+description = "Background music for Farm (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_flower_shop"
+name = "Flower Shop music"
+description = "Background music for Flower Shop (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_greenhouse"
+name = "Greenhouse music"
+description = "Background music for Greenhouse (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_harvest_sprite_cave"
+name = "Harvest Sprite Cave music"
+description = "Background music for Harvest Sprite Cave (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_house"
+name = "House music"
+description = "Background music for House (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_karen_room"
+name = "Karen Room music"
+description = "Background music for Karen Room (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_kitchen"
+name = "Kitchen music"
+description = "Background music for Kitchen (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_library"
+name = "Library music"
+description = "Background music for Library (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_maria_room"
+name = "Maria Room music"
+description = "Background music for Maria Room (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_mayor_house"
+name = "Mayor House music"
+description = "Background music for Mayor House (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_midwife_house"
+name = "Midwife House music"
+description = "Background music for Midwife House (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_mine"
+name = "Mine music"
+description = "Background music for Mine (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_mine_2"
+name = "Mine 2 music"
+description = "Background music for Mine 2 (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_moon_mountain"
+name = "Moon Mountain music"
+description = "Background music for Moon Mountain (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_mountain_1"
+name = "Mountain 1 music"
+description = "Background music for Mountain 1 (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_mountain_2"
+name = "Mountain 2 music"
+description = "Background music for Mountain 2 (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_pond"
+name = "Pond music"
+description = "Background music for Pond (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_popuri_room"
+name = "Popuri Room music"
+description = "Background music for Popuri Room (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_potion_shop"
+name = "Potion Shop music"
+description = "Background music for Potion Shop (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_potion_shop_bedroom"
+name = "Potion Shop Bedroom music"
+description = "Background music for Potion Shop Bedroom (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_race_track"
+name = "Race Track music"
+description = "Background music for Race Track (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_ranch"
+name = "Ranch music"
+description = "Background music for Ranch (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_ranch_barn"
+name = "Ranch Barn music"
+description = "Background music for Ranch Barn (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_ranch_house"
+name = "Ranch House music"
+description = "Background music for Ranch House (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_ranch_store"
+name = "Ranch Store music"
+description = "Background music for Ranch Store (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_rick_store"
+name = "Rick Store music"
+description = "Background music for Rick Store (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_road"
+name = "Road music"
+description = "Background music for Road (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_souvenir_shop"
+name = "Souvenir Shop music"
+description = "Background music for Souvenir Shop (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_square"
+name = "Square music"
+description = "Background music for Square (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_tavern"
+name = "Tavern music"
+description = "Background music for Tavern (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_top_of_mountain_1"
+name = "Top Of Mountain 1 music"
+description = "Background music for Top Of Mountain 1 (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_village_1"
+name = "Village 1 music"
+description = "Background music for Village 1 (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_village_2"
+name = "Village 2 music"
+description = "Background music for Village 2 (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_vineyard"
+name = "Vineyard music"
+description = "Background music for Vineyard (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_vineyard_cellar"
+name = "Vineyard Cellar music"
+description = "Background music for Vineyard Cellar (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_vineyard_cellar_basement"
+name = "Vineyard Cellar Basement music"
+description = "Background music for Vineyard Cellar Basement (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "map_vineyard_house"
+name = "Vineyard House music"
+description = "Background music for Vineyard House (all seasons, day and night)."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_opening"
+name = "Opening"
+description = "Song to play for the game's Opening (built-in sequence 0), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_title_theme"
+name = "Title theme"
+description = "Song to play for the game's Title theme (built-in sequence 1), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_sports_festival"
+name = "Sports festival"
+description = "Song to play for the game's Sports festival (built-in sequence 2), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_goodbye"
+name = "Goodbye"
+description = "Song to play for the game's Goodbye (built-in sequence 3), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_spring_theme"
+name = "Spring theme"
+description = "Song to play for the game's Spring theme (built-in sequence 4), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_summer_theme"
+name = "Summer theme"
+description = "Song to play for the game's Summer theme (built-in sequence 5), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_autumn_theme"
+name = "Autumn theme"
+description = "Song to play for the game's Autumn theme (built-in sequence 6), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_winter_theme"
+name = "Winter theme"
+description = "Song to play for the game's Winter theme (built-in sequence 7), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_naming_screen_theme"
+name = "Naming screen theme"
+description = "Song to play for the game's Naming screen theme (built-in sequence 8), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_festival_theme"
+name = "Festival theme"
+description = "Song to play for the game's Festival theme (built-in sequence 9), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_sports_festival_theme_2"
+name = "Sports festival theme 2"
+description = "Song to play for the game's Sports festival theme 2 (built-in sequence 10), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_spirit_festival_theme"
+name = "Spirit festival theme"
+description = "Song to play for the game's Spirit festival theme (built-in sequence 11), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_dog_race_theme"
+name = "Dog race theme"
+description = "Song to play for the game's Dog race theme (built-in sequence 12), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_racing_festival_theme"
+name = "Racing festival theme"
+description = "Song to play for the game's Racing festival theme (built-in sequence 13), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_festival_dance_theme"
+name = "Festival dance theme"
+description = "Song to play for the game's Festival dance theme (built-in sequence 14), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_mountain_theme"
+name = "Mountain theme"
+description = "Song to play for the game's Mountain theme (built-in sequence 15), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_village_theme"
+name = "Village theme"
+description = "Song to play for the game's Village theme (built-in sequence 16), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_pond_theme"
+name = "Pond theme"
+description = "Song to play for the game's Pond theme (built-in sequence 17), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_church_theme"
+name = "Church theme"
+description = "Song to play for the game's Church theme (built-in sequence 18), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_tavern_theme"
+name = "Tavern theme"
+description = "Song to play for the game's Tavern theme (built-in sequence 19), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_wedding_theme"
+name = "Wedding theme"
+description = "Song to play for the game's Wedding theme (built-in sequence 20), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_new_year_sunrise_theme"
+name = "New year sunrise theme"
+description = "Song to play for the game's New year sunrise theme (built-in sequence 21), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_credits_theme"
+name = "Credits theme"
+description = "Song to play for the game's Credits theme (built-in sequence 22), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_broken_music_box_theme"
+name = "Broken music box theme"
+description = "Song to play for the game's Broken music box theme (built-in sequence 23), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_music_box_theme"
+name = "Music box theme"
+description = "Song to play for the game's Music box theme (built-in sequence 24), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_flute_performance"
+name = "Flute performance"
+description = "Song to play for the game's Flute performance (built-in sequence 25), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_organ_performance"
+name = "Organ performance"
+description = "Song to play for the game's Organ performance (built-in sequence 26), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_ocarina_performance"
+name = "Ocarina performance"
+description = "Song to play for the game's Ocarina performance (built-in sequence 27), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_sleigh_bells"
+name = "Sleigh bells"
+description = "Song to play for the game's Sleigh bells (built-in sequence 28), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_bad_ending_theme"
+name = "Bad ending theme"
+description = "Song to play for the game's Bad ending theme (built-in sequence 29), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_vocal_performance"
+name = "Vocal performance"
+description = "Song to play for the game's Vocal performance (built-in sequence 30), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_ensemble_performance"
+name = "Ensemble performance"
+description = "Song to play for the game's Ensemble performance (built-in sequence 31), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_drum_performance"
+name = "Drum performance"
+description = "Song to play for the game's Drum performance (built-in sequence 32), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_typhoon_ambience_1"
+name = "Typhoon ambience 1"
+description = "Song to play for the game's Typhoon ambience 1 (built-in sequence 33), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_typhoon_ambience_2"
+name = "Typhoon ambience 2"
+description = "Song to play for the game's Typhoon ambience 2 (built-in sequence 34), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_night_ambience_spring"
+name = "Night ambience spring"
+description = "Song to play for the game's Night ambience spring (built-in sequence 35), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_night_ambience_summer"
+name = "Night ambience summer"
+description = "Song to play for the game's Night ambience summer (built-in sequence 36), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_night_ambience_autumn"
+name = "Night ambience autumn"
+description = "Song to play for the game's Night ambience autumn (built-in sequence 37), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_starry_night_festival_theme"
+name = "Starry night festival theme"
+description = "Song to play for the game's Starry night festival theme (built-in sequence 38), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_beach_ambience_1"
+name = "Beach ambience 1"
+description = "Song to play for the game's Beach ambience 1 (built-in sequence 39), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
+
+[[manifest.config_options]]
+id = "seq_beach_ambience_2"
+name = "Beach ambience 2"
+description = "Song to play for the game's Beach ambience 2 (built-in sequence 40), including when triggered by a cutscene."
+type = "Enum"
+options = [ "Default" ]
+default = "Default"
