@@ -1,0 +1,68 @@
+name: Build HM64 Recomp Music Tool (GUI)
+
+# Builds the standalone GUI executable for Windows, macOS (Intel + Apple Silicon), and Linux.
+on:
+  workflow_dispatch:
+  push:
+    tags: [ "v*" ]
+  pull_request:
+    paths:
+      - "hm64_music_tool/**"
+      - ".github/workflows/build-gui.yml"
+
+defaults:
+  run:
+    working-directory: hm64_music_tool
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: hm64-music-tool-windows
+          - os: macos-13            # Intel (x86_64)
+            artifact: hm64-music-tool-macos-x86_64
+          - os: macos-14            # Apple Silicon (arm64)
+            artifact: hm64-music-tool-macos-arm64
+          - os: ubuntu-latest
+            artifact: hm64-music-tool-linux
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build deps
+        run: pip install pyinstaller mido
+
+      - name: Build the exe
+        run: pyinstaller hm64_music_tool.spec
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: hm64_music_tool/dist/*
+          if-no-files-found: error
+
+  release:
+    name: Attach to release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built exes
+        uses: actions/download-artifact@v4
+        with:
+          path: gui
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gui/**/*
