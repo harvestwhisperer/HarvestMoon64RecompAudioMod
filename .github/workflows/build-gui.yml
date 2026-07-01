@@ -7,12 +7,12 @@ on:
     tags: [ "v*" ]
   pull_request:
     paths:
-      - "tools/hm64_music_tool/**"
+      - "hm64_music_tool/**"
       - ".github/workflows/build-gui.yml"
 
 defaults:
   run:
-    working-directory: tools/hm64_music_tool
+    working-directory: hm64_music_tool
 
 jobs:
   build:
@@ -49,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: tools/hm64_music_tool/dist/*
+          path: hm64_music_tool/dist/*
           if-no-files-found: error
 
   release:

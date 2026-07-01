@@ -9,8 +9,8 @@
 
 __pycache__/
 *.pyc
-tools/hm64_music_tool/build/
-tools/hm64_music_tool/dist/
+hm64_music_tool/build/
+hm64_music_tool/dist/
 
 native/*.so
 native/*.dll

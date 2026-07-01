@@ -32,7 +32,7 @@ def _find_project_root():
             d = parent
             
     # Fallback
-    return os.path.abspath(os.path.join(THIS_DIR, "..", ".."))
+    return os.path.abspath(os.path.join(THIS_DIR, ".."))
 
 
 REPO_ROOT = _find_project_root()

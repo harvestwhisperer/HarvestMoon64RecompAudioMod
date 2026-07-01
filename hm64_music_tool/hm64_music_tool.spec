@@ -4,15 +4,15 @@
 # PyInstaller does not cross-compile):
 #
 #     pip install pyinstaller mido
-#     cd tools/hm64_music_tool
+#     cd hm64_music_tool
 #     pyinstaller hm64_music_tool.spec
 #
 
 import os
 from PyInstaller.utils.hooks import collect_submodules
 
-HERE = SPECPATH  # directory containing this spec (tools/hm64_music_tool)
-MUSIC_TOOLS = os.path.abspath(os.path.join(HERE, "..", "..", "hm64-decomp",
+HERE = SPECPATH  # directory containing this spec (hm64_music_tool)
+MUSIC_TOOLS = os.path.abspath(os.path.join(HERE, "..", "hm64-decomp",
                                            "tools", "modding", "music"))
 if not os.path.isdir(MUSIC_TOOLS):
     raise SystemExit(

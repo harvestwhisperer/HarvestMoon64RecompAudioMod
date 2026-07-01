@@ -1,59 +1,68 @@
-# Harvest Moon 64 Recomp
+# Harvest Moon 64 Recomp Custom Audo Mod
 
-A recompilation/modding project for **Harvest Moon 64** using the N64 recompilation toolchain.
+This is a multi-module repository for the custom music mod for the Harvest Moon 64 Recomp project. It contains the C code patches, the static library for the mod, and a GUI tool for converting MIDI data to the `seq` format used by the Harvest Moon 64 audio engine.
 
-This repository contains the mod source, build files, headers, and configuration needed to build a `.nrm` mod for Harvest Moon 64 Recomp.
+Layout:
+- `/src`: contains the recomp patches for hooking into the audio engine and playing mod-loaded songs
+- `/native`: the static library used by the mod to load sqq files from disk 
+- `/hm64_music_tool`: the GUI for converting input MIDI files to seq files and updating the mod's library file
 
-### Writing mods
 
-This project uses the N64 recomp modding framework. Mods can hook or patch existing game functions with `RECOMP_HOOK`, `RECOMP_HOOK_RETURN`, and `RECOMP_PATCH`.
+### Mod structure
 
-Use this repository as the place for Harvest Moon 64-specific patches, quality-of-life changes, renderer fixes, gameplay tweaks, and configuration-driven options.
+```
+src/custom_music.c         at boot: reads music/library.txt via the music_loader
+                                native library, loads each .seq into a mod-side
+                                sequence table (slot i = the i-th file), then
+                                applies the mod-menu choices. Patches:
+                                  - nuAuStlSeqPlayerDataSet (RAM copy vs ROM DMA),
+                                  - setCurrentAudioSequence (mod-side slot table +
+                                    built-in-id remap; covers map/title/naming),
+                                  - cutsceneHandlerSetAudioSequence (remaps cutscene
+                                    music by reverse-looking-up its ROM address).
 
-### Tools
+src/seq_data.c                  gMusicMapChoices[] (per-map cells) + gMusicSeqChoices[]
 
-You'll need to install `clang` and `make` to build the mod.
+mod.toml                        the per-map / per-song dropdowns; options ship as
+                                just "Default" and the GUI fills in song names.
 
-* On Windows, using [Chocolatey](https://chocolatey.org/) to install both is recommended. The packages are `llvm` and `make`.
-  * LLVM 19.1.0 does not support MIPS correctly for this workflow. LLVM/Clang 18.1.8 is recommended.
-  * With Chocolatey, you can install that version with `--version 18.1.8`, or you can download the LLVM 18.1.8 release directly.
-* On Linux, install `clang`, `make`, and `lld` through your distro's package manager.
-  * On Debian/Ubuntu-based distros, the linker package is usually `lld`.
-* On macOS, install `llvm` and `make` through Homebrew.
-  * Apple Clang will not work because this build needs a MIPS target.
-
-On Linux and macOS, make sure the `zip` utility is also installed.
-
-You'll also need `RecompModTool` from the [N64Recomp](https://github.com/N64Recomp/N64Recomp) releases. You can also build it yourself from the N64Recomp repository.
-
-### Building
-
-* Run `make` to build the mod code.
-  * You can pass a job count, such as `make -j8`, to build faster.
-* Run `RecompModTool` with `mod.toml` as the first argument and the build directory as the second argument:
-
-```sh
-RecompModTool mod.toml build
+native/                         music_loader linked library: reads files (library.txt + .seq) at runtime.
 ```
 
-This will produce the mod's `.nrm` file in the `build` folder.
+Build the `.nrm` (needs `clang` + `ld.lld` for the MIPS patch, the initialized
+`hm64-decomp` submodule for the game headers, and `RecompModTool` to package).
+Run from the repo root:
 
-On macOS, you may need to specify the Homebrew LLVM tools manually:
-
-```sh
-CC=/opt/homebrew/opt/llvm/bin/clang LD=/opt/homebrew/opt/llvm/bin/ld.lld make
+```bash
+make mod        # compile src/*.c, run RecompModTool, stage music_loader.* into build/
 ```
 
-### Updating Harvest Moon 64 symbols or headers
+Override the tool path if it isn't on `PATH`:
+`make mod RECOMPMODTOOL=/path/to/RecompModTool`. The output is
+`build/hm64_custom_music.nrm`, with any `native/music_loader.*` copied beside it.
 
-If the Harvest Moon 64 recomp/decompilation symbols change, the mod may need updated symbol files or headers.
+### Standalone executable
 
-General process:
+PyInstaller does not cross-compile (build the exe on the OS you're going to run on).
+The `hm64-decomp` submodule must be initialized:
 
-* Build the matching Harvest Moon 64 ELF or symbol source used by the recomp project.
-* Build [N64Recomp](https://github.com/N64Recomp/N64Recomp) and copy the `N64Recomp` executable to the root of this repository if needed.
-* Generate or update the symbol files used by this mod.
-* Update the corresponding headers and function names referenced by the mod source.
-* Rebuild the mod.
+```bash
+git submodule update --init        # provides the converter to bundle
+pip install pyinstaller mido
+cd hm64_music_tool
+pyinstaller hm64_music_tool.spec
+```
 
-If `RecompModTool` fails because a patched function does not exist in the original ROM, the function name may have changed. Find the function at the same address in the updated map or symbol file, then update the hook or patch name in the mod source.
+The result is `hm64_music_tool/dist/hm64-music-tool` (`.exe` on Windows). It
+bundles Python, Tkinter, `mido`, and the MIDI→seq converter.
+
+### Native library (music_loader)
+
+Per-platform (`.dll` / `.so` / `.dylib`) but has no dependencies beyond libc.
+GitHub Actions builds all three (`.github/workflows/build-native.yml`):
+
+- **Actions tab → "Build music_loader native libraries" → Run workflow** →
+  download the three libraries from the run's artifacts.
+- **Push a tag `vX.Y.Z`** → the libraries are attached to the GitHub Release.
+
+To build locally, run `make native`. `make mod` runs it automatically before packaging so the DLL's exports always match `mod.toml`.
