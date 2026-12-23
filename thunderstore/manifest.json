@@ -1,0 +1,7 @@
+{
+  "name": "HarvestMoon64CustomMusic",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/harvestwhisperer/HarvestMoon64RecompAudioMod",
+  "description": "Replace in-game music tracks with converted sequence files.",
+  "dependencies": []
+}

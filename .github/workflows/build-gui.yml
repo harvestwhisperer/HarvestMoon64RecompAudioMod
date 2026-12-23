@@ -1,6 +1,6 @@
 name: Build HM64 Recomp Music Tool (GUI)
 
-# Builds the standalone GUI executable for Windows, macOS (Intel + Apple Silicon), and Linux.
+# Builds the standalone GUI executable for Windows, macOS (Apple Silicon), and Linux.
 on:
   workflow_dispatch:
   push:
@@ -24,11 +24,9 @@ jobs:
         include:
           - os: windows-latest
             artifact: hm64-music-tool-windows
-          - os: macos-13            # Intel (x86_64)
-            artifact: hm64-music-tool-macos-x86_64
-          - os: macos-14            # Apple Silicon (arm64)
-            artifact: hm64-music-tool-macos-arm64
-          - os: ubuntu-latest
+          - os: macos-latest        # Apple Silicon (arm64)
+            artifact: hm64-music-tool-macos
+          - os: ubuntu-24.04        # not -latest: the exe needs a glibc at least as new as the builder's
             artifact: hm64-music-tool-linux
     steps:
       - uses: actions/checkout@v4
@@ -57,12 +55,23 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to attach files to the release
     steps:
       - name: Download built exes
         uses: actions/download-artifact@v4
         with:
           path: gui
+      # The Linux and macOS executables share a filename, so zip each one under its own name.
+      - name: Zip each build
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir release
+          for dir in gui/*/; do
+            chmod +x "$dir"*
+            (cd "$dir" && zip -r "$GITHUB_WORKSPACE/release/$(basename "$dir").zip" .)
+          done
       - name: Attach to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: gui/**/*
+          files: release/*.zip
