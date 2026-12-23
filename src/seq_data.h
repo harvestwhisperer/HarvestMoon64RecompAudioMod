@@ -4,8 +4,8 @@
 #ifndef SEQ_DATA_H
 #define SEQ_DATA_H
 
-// 41..63 are the empty in the original game's sequenceRomAddresses table; 
-// ids past 63 are served from a mod-side table by the setCurrentAudioSequence patch.
+// 41..63 are empty in the original game's sequenceRomAddresses table. The mod fills them with
+// the songs chosen for maps, so maps can use up to 23 different songs.
 #define SEQ_FIRST_ACTIVE_ID 41
 
 typedef struct {

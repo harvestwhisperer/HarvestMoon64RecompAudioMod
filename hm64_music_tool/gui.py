@@ -77,7 +77,7 @@ class App(tk.Tk):
         lib = ttk.LabelFrame(root, text="Song Library", padding=8)
         lib.pack(fill="both", expand=True, pady=(10, 0))
 
-        self.lib = ttk.Treeview(lib, columns=("size",), show="tree headings", height=12)
+        self.lib = ttk.Treeview(lib, columns=("size",), show="tree headings", height=6)
         self.lib.heading("#0", text="File")
         self.lib.heading("size", text="Size")
         self.lib.column("#0", width=320)
@@ -105,8 +105,8 @@ class App(tk.Tk):
         ttk.Button(sync, text="⟳ Sync to game", command=self.on_sync).pack(side="left")
         ttk.Label(
             sync,
-            text="Writes the library list and bakes your song names into the mod's "
-                 "dropdowns. Run after adding or removing songs.",
+            text="Writes the library list and shows your song names in the mod's "
+                 "settings. Run after adding or removing songs.",
             wraplength=600, foreground="#555",
         ).pack(side="left", padx=(10, 0))
 
@@ -166,9 +166,9 @@ class App(tk.Tk):
         nrm = os.path.basename(self.nrm_path) if self.nrm_path else "not found"
         
         self.status.configure(
-            text=f"Music folder: {where}   |   "
+            text=f"Mod (.nrm): {nrm}   |   "
                  f"Songs: {len(self.lib.get_children())}   |   "
-                 f"Mod (.nrm): {nrm}")
+                 f"Music folder: {where}")
 
     # --- actions --------------------------------------------------------
 
@@ -182,7 +182,7 @@ class App(tk.Tk):
         self._reload()
         msg = f"Using music folder: {d}"
         if not self.nrm_path:
-            msg += ("\n\nNo .nrm found in the parent folder. You can still add "
+            msg += ("\n\nThe custom music mod (.nrm) wasn't found in the parent folder. You can still add "
                     "songs; put this music folder next to the installed .nrm so "
                     "Sync can bake in the song names.")
         self._log(msg)
@@ -264,14 +264,14 @@ class App(tk.Tk):
         if not self.nrm_path:
             self._log(
                 f"Wrote the library list ({len(names)} song(s)) to music/"
-                f"{library.LIBRARY_FILE}.\n\nNo .nrm was found next to the music "
-                "folder, so the dropdown names were NOT updated. Move this music "
+                f"{library.LIBRARY_FILE}.\n\nThe custom music mod (.nrm) wasn't found next to the music "
+                "folder, so the song names were NOT updated. Move this music "
                 "folder next to the installed .nrm and Sync again.")
             return
         self._log(
             f"Synced {len(names)} song(s).\n"
             f"• Wrote music/{library.LIBRARY_FILE} (load order).\n"
-            f"• Updated {result['updated']} dropdown(s) in "
+            f"• Updated {result['updated']} setting(s) in "
             f"{os.path.basename(self.nrm_path)} with your song names.\n\n"
             "Restart recomp and open the mod menu.")
 

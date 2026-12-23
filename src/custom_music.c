@@ -8,6 +8,7 @@
 #include "recomputils.h"           
 
 #include "seq_data.h"
+#include "song_match.h"
 
 RECOMP_IMPORT(".", int music_file_size(const char *nrm_path, const char *name));
 RECOMP_IMPORT(".", int music_load_file(const char *nrm_path, const char *name, void *dst, int max));
@@ -36,7 +37,12 @@ extern CutsceneExecutor cutsceneExecutors[];
 static Addresses gActiveSeq[MAX_ACTIVE_SEQUENCES];
 static unsigned char gActiveLoaded[MAX_ACTIVE_SEQUENCES];
 
-static unsigned short gSeqRemap[TOTAL_SEQUENCES];
+// Library filenames by slot, for matching the names typed in the mod menu. NULL if the slot isn't loaded.
+static const char *gActiveNames[MAX_ACTIVE_SEQUENCES];
+
+// The game's own copy of sequenceRomAddresses, which gets edited below.
+static Addresses gOriginalSeq[TOTAL_SEQUENCES];
+static unsigned char gOriginalSeqSaved;
 
 // optnone keeps clang from turning the loop into a call to memcpy
 __attribute__((noinline, optnone))
@@ -69,38 +75,12 @@ RECOMP_PATCH void nuAuStlSeqPlayerDataSet(u8 player_no, u8 *seq_addr, u32 seq_si
     
 }
 
-RECOMP_PATCH void setCurrentAudioSequence(u16 sequenceIndex) {
-    u32 start = 0;
-    u32 end = 0;
-
-    if (sequenceIndex < TOTAL_SEQUENCES && gSeqRemap[sequenceIndex] != 0) {
-        sequenceIndex = gSeqRemap[sequenceIndex];
-    }
-
-    if (sequenceIndex >= SEQ_FIRST_ACTIVE_ID &&
-        sequenceIndex < SEQ_FIRST_ACTIVE_ID + MAX_ACTIVE_SEQUENCES) {
-        unsigned int k = (unsigned int)(sequenceIndex - SEQ_FIRST_ACTIVE_ID);
-        if (gActiveLoaded[k]) {
-            start = gActiveSeq[k].romAddrStart;
-            end = gActiveSeq[k].romAddrEnd;
-        }
-    } else if (sequenceIndex < TOTAL_SEQUENCES) {
-        start = sequenceRomAddresses[sequenceIndex].romAddrStart;
-        end = sequenceRomAddresses[sequenceIndex].romAddrEnd;
-    }
-
-    if (start != 0) {
-        setAudioSequence(0, (u8 *)start, (u8 *)end);
-    }
-    setAudioSequenceVolumes(0, 0, 0);
-}
-
 static unsigned int seq_id_for_rom_start(u32 start) {
 
     unsigned int i;
     
     for (i = 0; i < TOTAL_SEQUENCES; i++) {
-        if ((u32)sequenceRomAddresses[i].romAddrStart == start) {
+        if ((u32)gOriginalSeq[i].romAddrStart == start) {
             return i;
         }
     }
@@ -128,12 +108,9 @@ RECOMP_PATCH void cutsceneHandlerSetAudioSequence(u16 index) {
 
     id = seq_id_for_rom_start((u32)sequenceStart);
 
-    if (id < TOTAL_SEQUENCES && gSeqRemap[id] != 0) {
-        unsigned int k = (unsigned int)(gSeqRemap[id] - SEQ_FIRST_ACTIVE_ID);
-        if (slot_loaded(k)) {
-            sequenceStart = (u8 *)gActiveSeq[k].romAddrStart;
-            sequenceEnd = (u8 *)gActiveSeq[k].romAddrEnd;
-        }
+    if (id < TOTAL_SEQUENCES) {
+        sequenceStart = (u8 *)sequenceRomAddresses[id].romAddrStart;
+        sequenceEnd = (u8 *)sequenceRomAddresses[id].romAddrEnd;
     }
 
     setAudioSequence(sequenceIndex, sequenceStart, sequenceEnd);
@@ -239,27 +216,55 @@ static void load_library(unsigned char *nrm_path, const char *text, int len) {
 
         path[p] = '\0';
         load_active_slot(nrm_path, slot, path);
+
+        if (slot_loaded(slot)) {
+            char *saved = recomp_alloc(j + 1);
+            if (saved != NULL) {
+                copy_bytes((u8 *)saved, (const u8 *)name, j + 1);
+                gActiveNames[slot] = saved;
+            }
+        }
+
         slot++;
     
     }
 
 }
 
-static unsigned short slot_id_for_option(unsigned long idx) {
+// Library slot of the song typed into a setting, or negative to keep the original music
+static int slot_for_option(const char *config_id) {
 
-    unsigned int k;
+    char *text = recomp_get_config_string(config_id);
+    int k = song_match(text, gActiveNames, MAX_ACTIVE_SEQUENCES);
 
-    if (idx == 0) {
-        return 0;
+    if (text != NULL) {
+        recomp_free_config_string(text);
     }
 
-    k = (unsigned int)(idx - 1);
+    return k;
 
-    if (!slot_loaded(k)) {
-        return 0;
+}
+
+// Sequence id that plays library slot k, using one of the game's empty table entries.
+// Ids must stay below TOTAL_SEQUENCES: the game won't set the volume of, or stop, anything above.
+// Returns 0 once every entry is taken by a different song.
+static unsigned int seq_id_for_slot(unsigned int k) {
+
+    unsigned int id;
+
+    for (id = SEQ_FIRST_ACTIVE_ID; id < TOTAL_SEQUENCES; id++) {
+
+        if (sequenceRomAddresses[id].romAddrStart == 0) {
+            sequenceRomAddresses[id] = gActiveSeq[k];
+        }
+
+        if (sequenceRomAddresses[id].romAddrStart == gActiveSeq[k].romAddrStart) {
+            return id;
+        }
+
     }
 
-    return (unsigned short)(SEQ_FIRST_ACTIVE_ID + k);
+    return 0;
 
 }
 
@@ -280,10 +285,16 @@ void custom_music_register(void *config) {
         gActiveSeq[i].romAddrStart = 0;
         gActiveSeq[i].romAddrEnd = 0;
         gActiveLoaded[i] = 0;
+        gActiveNames[i] = NULL;
     }
     for (i = 0; i < TOTAL_SEQUENCES; i++) {
-        gSeqRemap[i] = 0;
+        if (gOriginalSeqSaved) {
+            sequenceRomAddresses[i] = gOriginalSeq[i];
+        } else {
+            gOriginalSeq[i] = sequenceRomAddresses[i];
+        }
     }
+    gOriginalSeqSaved = 1;
 
     // Read music/library.txt and load the songs into active slots in order.
     nrm_path = recomp_get_mod_file_path();
@@ -310,15 +321,22 @@ void custom_music_register(void *config) {
     for (i = 0; i < gMusicMapChoiceCount; i++) {
         
         const MusicMapChoice *c = &gMusicMapChoices[i];
-        unsigned short slot = slot_id_for_option(recomp_get_config_u32(c->config_id));
+        int slot = slot_for_option(c->config_id);
+        unsigned int id;
         unsigned int j;
-        
-        if (slot == 0) {
-            continue;   // "Default"; use original game track
+
+        if (slot < 0) {
+            continue;   // use original game track
         }
-        
+
+        id = seq_id_for_slot(slot);
+
+        if (id == 0) {
+            continue;
+        }
+
         for (j = 0; j < c->cell_count; j++) {
-            levelToMusicMappings[c->cells[j].mapIndex][c->cells[j].column] = (u8)slot;
+            levelToMusicMappings[c->cells[j].mapIndex][c->cells[j].column] = (u8)id;
         }
 
     }
@@ -326,13 +344,13 @@ void custom_music_register(void *config) {
     for (i = 0; i < gMusicSeqChoiceCount; i++) {
 
         const MusicSeqChoice *c = &gMusicSeqChoices[i];
-        unsigned short slot = slot_id_for_option(recomp_get_config_u32(c->config_id));
-        
-        if (slot == 0 || c->target_seq_id >= TOTAL_SEQUENCES) {
+        int slot = slot_for_option(c->config_id);
+
+        if (slot < 0 || c->target_seq_id >= TOTAL_SEQUENCES) {
             continue;
         }
-    
-        gSeqRemap[c->target_seq_id] = slot;
+
+        sequenceRomAddresses[c->target_seq_id] = gActiveSeq[slot];
     
     }
 

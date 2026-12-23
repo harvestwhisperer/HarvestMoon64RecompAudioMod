@@ -1,4 +1,4 @@
-"""Music library + .nrm dropdown-label sync for the Harvest Moon 64 Recomp Music Tool.
+"""Music library + .nrm song-name sync for the Harvest Moon 64 Recomp Music Tool.
 """
 
 import os
@@ -7,7 +7,38 @@ from common import HM64MusToolError, REPO_ROOT, SCRATCH_BUFFER_SIZE
 
 SEQ_DIST = os.path.join(REPO_ROOT, "build", "music")
 LIBRARY_FILE = "library.txt"
+MOD_ID = "hm64_custom_music"            # manifest id in mod.toml
 LIBRARY_OPTION_PREFIXES = ("map_", "seq_")
+
+# Appended to each song setting's description, which the mod menu shows beside the settings.
+SONG_LIST_HEADER = "\n\nSongs:\n"
+SONG_LIST_NAME_LENGTH = 48
+# The menu's description panel doesn't scroll. Up to this many songs get a line each;
+# longer lists run together, and stop at SONG_LIST_LENGTH characters.
+SONG_LIST_LINES = 20
+SONG_LIST_LENGTH = 1000
+
+
+def song_list_text(names):
+    """The numbered song list shown in the mod menu. Numbers match library.txt order."""
+
+    if not names:
+        return ""
+
+    separator = "\n" if len(names) <= SONG_LIST_LINES else " / "
+    text = ""
+
+    for i, name in enumerate(names, 1):
+        label = name[:-4] if name.lower().endswith(".seq") else name
+        if len(label) > SONG_LIST_NAME_LENGTH:
+            label = label[:SONG_LIST_NAME_LENGTH - 3] + "..."
+        entry = f"{i}. {label}"
+        if len(text) + len(entry) > SONG_LIST_LENGTH:
+            text += f"{separator}...and {len(names) - i + 1} more"
+            break
+        text += (separator if text else "") + entry
+
+    return SONG_LIST_HEADER + text
 
 def library_list_path(music_dir):
     return os.path.join(music_dir, LIBRARY_FILE)
@@ -38,8 +69,9 @@ def write_library_list(music_dir, names):
 
 
 def rewrite_nrm_option_labels(nrm_path, names):
-    """Rewrite the .nrm's mod.json so every library dropdown's options are
-    "Default" + `names`. Returns the number of dropdowns updated."""
+    """Rewrite the .nrm's mod.json so every song setting lists `names`: in the
+    description for text boxes, or as the options for the dropdowns used by
+    mod version 1.0.0. Returns the number of settings updated."""
 
     import zipfile, json, io, shutil, tempfile
     
@@ -60,7 +92,13 @@ def rewrite_nrm_option_labels(nrm_path, names):
     
     for opt in schema.get("options", []):
         oid = opt.get("id", "")
-        if opt.get("type") == "Enum" and oid.startswith(LIBRARY_OPTION_PREFIXES):
+        if not oid.startswith(LIBRARY_OPTION_PREFIXES):
+            continue
+        if opt.get("type") == "String":
+            base = opt.get("description", "").split(SONG_LIST_HEADER)[0]
+            opt["description"] = base + song_list_text(names)
+            updated += 1
+        elif opt.get("type") == "Enum":
             opt["options"] = list(options)
             if opt.get("default") not in options:
                 opt["default"] = "Default"
@@ -85,10 +123,23 @@ def rewrite_nrm_option_labels(nrm_path, names):
     return updated
 
 
+def _nrm_mod_id(nrm_path):
+    """The mod id in a .nrm's manifest, or None if it can't be read."""
+
+    import zipfile, json
+
+    try:
+        with zipfile.ZipFile(nrm_path) as z:
+            return json.loads(z.read("mod.json").decode("utf-8")).get("id")
+    except Exception:  # not our mod, whatever is wrong with it
+        return None
+
+
 def find_installed_nrm(music_dir):
     """Locate the installed .nrm. The runtime layout is "<mods>/<mod>.nrm" with
     the music library in "<mods>/music/", so the .nrm sits in the music folder's
-    parent. Returns the path or None."""
+    parent. Other mods live there too, so match on the mod id. Returns the path
+    or None."""
 
     if not music_dir:
         return None
@@ -97,13 +148,17 @@ def find_installed_nrm(music_dir):
     if not os.path.isdir(parent):
         return None
     
-    nrms = sorted(f for f in os.listdir(parent) if f.lower().endswith(".nrm"))
-    return os.path.join(parent, nrms[0]) if nrms else None
+    for fn in sorted(os.listdir(parent)):
+        path = os.path.join(parent, fn)
+        if fn.lower().endswith(".nrm") and _nrm_mod_id(path) == MOD_ID:
+            return path
+
+    return None
 
 
 def apply_library(music_dir, nrm_path=None):
     """Sync the library to disk + the mod: write LIBRARY_FILE, and (if a .nrm is
-    given) rewrite its dropdown labels to the real filenames. Run by the GUI
+    given) list the real filenames in its song settings. Run by the GUI
     whenever the library changes. Returns {names, updated}."""
 
     names = library_order(music_dir)

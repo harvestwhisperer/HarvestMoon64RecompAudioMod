@@ -20,8 +20,9 @@ To get started, there are two parts to getting music into the recomp:
                           - click "Sync to game".
 
 3. Map songs (in game): launch the recomp, open the mod menu (Configure), and for
-                         each map or built-in song, select which of your songs
-                         plays (by its filename).
+                         each map or built-in song, type which of your songs
+                         plays: part of its name, or its number in the list.
+                         Leave it empty to keep the original music.
 ```
 
 ### Library and sync
@@ -29,7 +30,7 @@ To get started, there are two parts to getting music into the recomp:
 - **Library — unlimited.** Every song you add becomes a named `.seq` file in the
   music folder. You can add as many as songs as you want to your library.
 - **Sync** does two things: it writes `music/library.txt` (the load order the mod
-  reads at boot) and publishes your song filenames into the mod's dropdowns. 
+  reads at boot) and lists your song names, numbered, beside the mod's settings.
   Run Sync whenever you add or remove songs, then restart the recomp.
 
 ## Running the GUI
@@ -38,16 +39,20 @@ To get started, there are two parts to getting music into the recomp:
    the `.nrm` in the folder above it automatically).
 2. **Add song from MIDI…** — pick a `.mid`, give it a name.
    **Delete** removes a song.
-3. **Sync to game** — writes the `library.txt` file used by the mod and updates the mod's dropdown names.
+3. **Sync to game** — writes the `library.txt` file used by the mod and updates the song names shown in the mod menu.
 4. Restart the game and map your songs in the mod menu.
 
 ## Limits
 
 - **≤ 32 KB per song.** Each song is copied into a 32 KB scratch buffer at play
   time, so longer/denser songs may not fit — the GUI flags any that go over.
+- **≤ 23 different songs across maps.** That's how many free slots the game has.
+  Maps past that keep their original music. Built-in songs have no such limit.
+- **Unmatched names.** If a setting's text doesn't match any song, the original
+  music plays.
 - **Instruments** come from HM64's own sound bank; the converter's General-MIDI
   mapping (on by default) maps GM patches to the game's instruments.
-- **Restart after Sync.** The game reads the dropdown names and library list at
+- **Restart after Sync.** The game reads the song names and library list at
   launch, so changes take effect on the next start.
 
 ---

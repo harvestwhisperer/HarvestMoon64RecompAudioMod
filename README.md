@@ -14,17 +14,23 @@ Layout:
 src/custom_music.c         at boot: reads music/library.txt via the music_loader
                                 native library, loads each .seq into a mod-side
                                 sequence table (slot i = the i-th file), then
-                                applies the mod-menu choices. Patches:
+                                applies the mod-menu choices by editing the game's
+                                sequenceRomAddresses table: built-in songs are
+                                replaced in place, and songs chosen for maps go in
+                                its empty entries (41-63). Patches:
                                   - nuAuStlSeqPlayerDataSet (RAM copy vs ROM DMA),
-                                  - setCurrentAudioSequence (mod-side slot table +
-                                    built-in-id remap; covers map/title/naming),
                                   - cutsceneHandlerSetAudioSequence (remaps cutscene
                                     music by reverse-looking-up its ROM address).
+                                Don't patch setCurrentAudioSequence: the recomp
+                                patches it for its volume sliders (since v1.2.2),
+                                and won't load a mod that replaces it.
 
 src/seq_data.c                  gMusicMapChoices[] (per-map cells) + gMusicSeqChoices[]
 
-mod.toml                        the per-map / per-song dropdowns; options ship as
-                                just "Default" and the GUI fills in song names.
+src/song_match.c                matches the text typed into a setting to a library song.
+
+mod.toml                        the per-map / per-song text boxes; the GUI adds the
+                                numbered song list to their descriptions.
 
 native/                         music_loader linked library: reads files (library.txt + .seq) at runtime.
 ```

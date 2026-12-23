@@ -1,7 +1,7 @@
 // Song-selection tables for the custom-music patch (custom_music.c).
 //
 // Per-map music cells + per-built-in-sequence remaps, keyed by the config_id of
-// each mod.toml dropdown
+// each mod.toml song setting
 #include "seq_data.h"
 
 static const MusicCell music_map_cells_0[] = { { 4, 0 }, { 4, 1 }, { 4, 2 }, { 4, 3 }, { 4, 4 }, { 4, 5 }, { 4, 6 } };
